@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доставка-экспресс</title>
+    <style>
+        :root {
+            --sea-primary: #006994;
+            --sea-hover: #005275;
+            --sea-light: #E6F3F8;
+            --bg-page: #F2F7F9;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border: #CBD5E1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Упрощенная шапка */
+        .header {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-link {
+            color: var(--sea-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .admin-link:hover {
+            text-decoration: underline;
+        }
+
+        .brand-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--sea-primary);
+            letter-spacing: -0.3px;
+        }
+
+        /* Основной контент */
+        .container {
+            max-width: 620px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+
+        .box {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--text-main);
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            background-color: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--sea-primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            background-color: var(--sea-primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: var(--sea-hover);
+        }
+
+        /* Блок результата */
+        .result {
+            margin-top: 18px;
+            padding: 14px 16px;
+            background-color: var(--sea-light);
+            border-left: 4px solid var(--sea-primary);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .result-price {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--sea-primary);
+            margin-top: 4px;
+        }
+
+        /* Упрощенная таблица */
+        h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 9px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .text-right {
+            text-align: right;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <a href="/admin/" class="admin-link">Админ-панель</a>
+    <div class="brand-title">Доставка-экспресс</div>
+</header>
+
+<main class="container">
+    <div class="box">
+        <h1>Расчет стоимости доставки</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="field">
+                <label>Адрес доставки</label>
+                <input type="text" name="address" placeholder="Улица, дом" required>
+            </div>
+
+            <div class="field">
+                <label>Расстояние (км)</label>
+                <input type="number" step="0.1" min="0.1" name="distance" placeholder="Например: 3.5" required>
+            </div>
+
+            <div class="field">
+                <label>Тип доставки</label>
+                <select name="courier_type" required>
+                    {% for ct in courier_types %}
+                        <option value="{{ ct.id }}">{{ ct.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn">Рассчитать и оформить</button>
+        </form>
+
+        {% if created_order %}
+        <div class="result">
+            <div>Заказ <strong>#{{ created_order.id }}</strong>: {{ created_order.address }} ({{ created_order.distance }} км, {{ created_order.courier_type.name }})</div>
+            <div class="result-price">
+                Итого: {% if created_order.total_cost %}{{ created_order.total_cost }} ₽{% else %}Ошибка связи с сервисом{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="box">
+        <h2>Последние заказы</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Адрес</th>
+                    <th>Тип</th>
+                    <th>Км</th>
+                    <th class="text-right">Цена</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.address }}</td>
+                    <td>{{ order.courier_type.name }}</td>
+                    <td>{{ order.distance }}</td>
+                    <td class="text-right">
+                        {% if order.total_cost %}
+                            {{ order.total_cost }} ₽
+                        {% else %}
+                            <span style="color: #dc2626;">Ошибка связи</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+</body>
+</html>
