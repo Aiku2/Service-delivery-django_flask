@@ -37,3 +37,6 @@ python manage.py runserver
 
 ## Стек технологий
 * Python 3, Django, Flask, Requests, SQLite, HTML
+
+## Репозиторий:
+https://github.com/Aiku2/Service-delivery-django_flask
