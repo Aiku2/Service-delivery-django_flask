@@ -1,0 +1,5 @@
+@'
+__pycache__/
+*.py[cod]
+.vscode/
+'@ | Set-Content -Path ".gitignore" -Encoding UTF8
